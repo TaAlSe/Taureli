@@ -26,9 +26,33 @@ public static class MoveValidator
         if (!possibleMoves.Any(m => m.Equals(move)))
             return false;
 
-        // Сохраняем копии стеков для отката
-        var fromStackCopy = board.GetStack(move.From)?.ToList();
-        var toStackCopy = board.GetStack(move.To)?.ToList();
+        // Определяем все клетки, которые ход может затронуть, и сохраняем их стеки.
+        var touched = new Dictionary<Position, List<Piece>?>
+        {
+            [move.From] = board.GetStack(move.From)?.ToList(),
+            [move.To] = board.GetStack(move.To)?.ToList()
+        };
+
+        var currentColor = board.GetTopPiece(move.From)?.Color
+            ?? throw new InvalidOperationException("Нет фигуры на исходной клетке");
+
+        if (move.IsEnPassant)
+        {
+            int direction = currentColor == PieceColor.White ? +1 : -1;
+            var enemyPos = new Position(move.To.Row - direction, move.To.Col);
+            touched[enemyPos] = board.GetStack(enemyPos)?.ToList();
+        }
+        else if (move.IsCastling)
+        {
+            int row = currentColor == PieceColor.White ? 0 : 7;
+            int rookFromCol = move.CastlingSide == CastlingSide.KingSide ? 7 : 0;
+            int rookToCol = move.CastlingSide == CastlingSide.KingSide ? 5 : 3;
+            touched[new Position(row, rookFromCol)] = board.GetStack(new Position(row, rookFromCol))?.ToList();
+            touched[new Position(row, rookToCol)] = board.GetStack(new Position(row, rookToCol))?.ToList();
+        }
+
+        var whiteKingCopy = board.WhiteKingPosition;
+        var blackKingCopy = board.BlackKingPosition;
 
         // Выполняем ход через внутренний метод
         board.ExecuteMoveInternal(move);
@@ -37,26 +61,33 @@ public static class MoveValidator
         var movingPiece = board.GetTopPiece(move.From) ?? board.GetTopPiece(move.To);
         if (movingPiece == null)
         {
-            // Если фигура исчезла (например, превращение), то ход нелегален
-            board.SetStack(move.From, fromStackCopy);
-            board.SetStack(move.To, toStackCopy);
+            Restore(board, touched, whiteKingCopy, blackKingCopy);
             return false;
         }
 
-        var currentColor = movingPiece.Color;
-        var kingPos = FindKing(board, currentColor);
+        var kingPos = FindKing(board, movingPiece.Color);
         bool isLegal = false;
         if (kingPos.HasValue)
         {
-            var opponentColor = currentColor == PieceColor.White ? PieceColor.Black : PieceColor.White;
+            var opponentColor = movingPiece.Color == PieceColor.White ? PieceColor.Black : PieceColor.White;
             isLegal = !AttackDetector.IsSquareAttacked(board, kingPos.Value, opponentColor);
         }
 
-        // Откат
-        board.SetStack(move.From, fromStackCopy);
-        board.SetStack(move.To, toStackCopy);
-
+        Restore(board, touched, whiteKingCopy, blackKingCopy);
         return isLegal;
+    }
+
+    /// <summary>Восстанавливает состояние доски после симуляции хода.</summary>
+    private static void Restore(
+        ChessBoard board,
+        Dictionary<Position, List<Piece>?> touched,
+        Position? whiteKing,
+        Position? blackKing)
+    {
+        foreach (var (pos, stack) in touched)
+            board.SetStack(pos, stack);
+        board.UpdateKingPosition(PieceColor.White, whiteKing);
+        board.UpdateKingPosition(PieceColor.Black, blackKing);
     }
 
     /// <summary>

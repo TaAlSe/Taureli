@@ -3,6 +3,7 @@
 using Core.Moves;
 using Core.Pieces;
 using Core.Validation;
+using System.Diagnostics;
 
 namespace Core.Board;
 
@@ -35,8 +36,6 @@ public partial class ChessBoard
         var currentColor = GetTopPiece(move.From)?.Color
             ?? throw new InvalidOperationException("Нет фигуры на исходной клетке");
 
-        // Обновление позиции короля будет сделано после перемещения
-
         if (move.IsCastling)
         {
             ExecuteCastling(move, currentColor);
@@ -45,57 +44,76 @@ public partial class ChessBoard
             return;
         }
 
-        // Обычный ход (с возможным разделением башни).
-        List<Piece>? movingStack;
-        if (move.SplitCount is > 0)
-        {
-            // Разделяем башню
-            var stack = GetStack(move.From);
-            if (stack == null || move.SplitCount.Value >= stack.Count)
-            {
-                // splitCount >= размеру стека — перемещаем всю башню.
-                movingStack = stack;
-                SetStack(move.From, null);
-            }
-            else
-            {
-                // Разделяем: верхние splitCount фигур уходят, нижние остаются
-                var (upper, lower) = SplitStack(stack, move.SplitCount.Value);
-                movingStack = upper;
-                SetStack(move.From, lower);
-            }
-        }
+        var movingStack = ExtractMovingStack(move.From, move.SplitCount);
+
+        if (move.IsEnPassant)
+            ExecuteEnPassant(move, currentColor, movingStack);
         else
+            ExecuteNormalMove(move, currentColor, movingStack);
+    }
+
+    /// <summary>
+    /// Снимает с исходной клетки перемещаемую часть башни (всю или верхние <paramref name="splitCount"/> фигур)
+    /// и возвращает её. Нижняя часть остаётся на исходной клетке.
+    /// </summary>
+    private List<Piece> ExtractMovingStack(Position from, int? splitCount)
+    {
+        var stack = GetStack(from) ?? throw new InvalidOperationException("Нет башни на исходной клетке");
+        if (splitCount is > 0 && splitCount.Value < stack.Count)
         {
-            // Вся башня
-            movingStack = GetStack(move.From);
-            SetStack(move.From, null);
+            var (upper, lower) = SplitStack(stack, splitCount.Value);
+            SetStack(from, lower);
+            return upper!;
         }
 
-        if (movingStack is { Count: > 0 })
-        {
-            // Добавляем перемещаемую часть на целевую клетку (слияние)
-            var targetStack = GetStack(move.To);
+        SetStack(from, null);
+        return stack;
+    }
 
-            // Откат превращённой фигуры, если она оказалась под новой башней.
-            // Правило: превращённая фигура, на которую встаёт любая башня
-            // (своя или вражеская), переворачивается обратно в ратника.
-            if (targetStack is { Count: > 0 } && targetStack[^1].IsPromoted)
-                targetStack[^1] = RevertToRatnik(targetStack[^1]);
+    /// <summary>Выполняет взятие на проходе: пленится только верхний ратник вражеской башни.</summary>
+    private void ExecuteEnPassant(Move move, PieceColor color, List<Piece> movingStack)
+    {
+        int direction = color == PieceColor.White ? +1 : -1;
+        var enemyPos = new Position(move.To.Row - direction, move.To.Col);
 
-            var newStack = ConcatStacks(targetStack, movingStack);
-            SetStack(move.To, newStack);
+        var capturedPawn = PopPiece(enemyPos)
+            ?? throw new InvalidOperationException("Нет вражеской пешки на клетке (взятие на проходе)");
 
-            // Помечаем перемещённые фигуры как ходившие.
-            MarkMoved(move.To, movingStack.Count);
+        Debug.Assert(capturedPawn.Type == PieceType.Ratnik,
+            "При взятии на проходе сверху вражеской башни должен быть ратник");
 
-            // Автоматическое превращение верхней фигуры (если ратник на последней горизонтали).
-            TryPromote(move.To);
+        var newStack = new List<Piece>(movingStack.Count + 1)
+    {
+        capturedPawn with { HasMoved = true }
+    };
+        foreach (var p in movingStack)
+            newStack.Add(p with { HasMoved = true });
+        SetStack(move.To, newStack);
 
-            // Если перемещался волхв — обновляем его позицию.
-            if (movingStack.Any(p => p.Type == PieceType.Volkhv))
-                UpdateKingPosition(currentColor, move.To);
-        }
+        if (movingStack.Any(p => p.Type == PieceType.Volkhv))
+            UpdateKingPosition(color, move.To);
+    }
+
+    /// <summary>Выполняет обычный ход (с возможным слиянием башен и превращением).</summary>
+    private void ExecuteNormalMove(Move move, PieceColor color, List<Piece> movingStack)
+    {
+        if (movingStack.Count == 0)
+            return;
+
+        var targetStack = GetStack(move.To);
+
+        // Откат превращённой фигуры под новой башней — до слияния.
+        if (targetStack is { Count: > 0 } && targetStack[^1].IsPromoted)
+            targetStack[^1] = RevertToRatnik(targetStack[^1]);
+
+        SetStack(move.To, ConcatStacks(targetStack, movingStack));
+        // Помечаем перемещённые фигуры как ходившие.
+        MarkMoved(move.To, movingStack.Count);
+        TryPromote(move.To);
+
+        // Если перемещался волхв — обновляем его позицию.
+        if (movingStack.Any(p => p.Type == PieceType.Volkhv))
+            UpdateKingPosition(color, move.To);
     }
 
     /// <summary>
