@@ -87,45 +87,17 @@ public record Piece(PieceType Type, PieceColor Color, PieceType? PromotionTarget
     {
         var sb = new System.Text.StringBuilder(3);
 
-        // Основной код: P + цель для Ratnik, одна буква для остальных.
+        sb.Append(Type.ToDisplayChar());                 // 'P' для Ratnik, иначе — фигура
         if (Type == PieceType.Ratnik)
-        {
-            sb.Append('P');
-            sb.Append(PromotionTarget switch
-            {
-                PieceType.Ratoborets => 'R',
-                PieceType.Archer => 'A',
-                PieceType.Horseman => 'H',
-                PieceType.Knyaz => 'K',
-                PieceType.Helgi => 'X',
-                _ => '?'
-            });
-        }
-        else
-        {
-            sb.Append(Type switch
-            {
-                PieceType.Ratoborets => 'R',
-                PieceType.Archer => 'A',
-                PieceType.Horseman => 'H',
-                PieceType.Knyaz => 'K',
-                PieceType.Volkhv => 'V',
-                PieceType.Helgi => 'X',
-                _ => '?'
-            });
-        }
+            sb.Append(PromotionTarget?.ToDisplayChar() ?? '?');  // вторая буква
 
-        // Индикатор превращения.
-        if (IsPromoted)
-            sb.Append('*');
+        if (IsPromoted) sb.Append('*');
 
         // Цвет: строчные для чёрных.
         if (Color == PieceColor.Black)
-        {
             for (int i = 0; i < sb.Length; i++)
                 if (char.IsUpper(sb[i]))
                     sb[i] = char.ToLower(sb[i]);
-        }
 
         return sb.ToString();
     }

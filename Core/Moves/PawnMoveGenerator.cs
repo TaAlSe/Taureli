@@ -83,6 +83,27 @@ public static class PawnMoveGenerator
                 moves.Add(new Move(from, targetPos));
         }
 
+        // 4. Взятие на проходе.
+        if (board.LastMove is { } last
+            && Math.Abs(last.To.Row - last.From.Row) == 2
+            && board.GetTopPiece(last.To) is { Type: PieceType.Ratnik } lastPawn
+            && lastPawn.Color != piece.Color)
+        {
+            // Наша пешка должна стоять на «своей» горизонтали для e.p.:
+            // белая — на 5-й (Row == 4), чёрная — на 4-й (Row == 3).
+            int epRow = piece.Color == PieceColor.White ? 4 : 3;
+
+            if (from.Row == epRow
+                && last.To.Row == from.Row
+                && Math.Abs(from.Col - last.To.Col) == 1)
+            {
+                // Целевая клетка — та, через которую перепрыгнула вражеская пешка.
+                var epTarget = new Position(from.Row + direction, last.To.Col);
+                if (board.GetStack(epTarget) is null or { Count: 0 })
+                    moves.Add(Move.CreateEnPassant(from, epTarget));
+            }
+        }
+
         return moves;
     }
 }

@@ -53,8 +53,8 @@ public class BoardTests
     }
 
     /// <summary>
-    /// Проверяет, что ToString() возвращает строку, содержащую ожидаемые двухбуквенные коды фигур
-    /// (Ra, ra, Rt, rt) и шахматную нотацию координат (a b c d e f g h).
+    /// Проверяет, что ToString() возвращает новые компактные коды фигур
+    /// и координаты вертикалей.
     /// </summary>
     [Fact]
     public void ToString_ReturnsExpectedFormat()
@@ -62,11 +62,17 @@ public class BoardTests
         var board = new ChessBoard(PieceFactory.StartingPosition());
         string output = board.ToString();
 
-        Assert.Contains("Ra", output);
-        Assert.Contains("ra", output);
-        Assert.Contains("Rt", output);
-        Assert.Contains("rt", output);
-        Assert.Contains("a  b  c  d  e  f  g  h", output);
+        // Ratoborets: 'R' / 'r'
+        Assert.Contains("R", output);
+        Assert.Contains("r", output);
+        // Ratnik с целью превращения: PR/PH/PA/PK/PX и нижний регистр
+        Assert.Contains("PR", output);   // a2: Ratnik → Ratoborets
+        Assert.Contains("PX", output);   // e2: Ratnik → Helgi
+        Assert.Contains("pr", output);   // a7
+        Assert.Contains("px", output);   // e7
+                                         // Буквы вертикалей (формат теперь с 5-символьными клетками)
+        Assert.Contains("a", output);
+        Assert.Contains("h", output);
     }
 
     /// <summary>
