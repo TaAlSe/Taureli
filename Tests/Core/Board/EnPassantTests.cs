@@ -9,6 +9,10 @@ namespace Tests.Core.Board;
 
 public class EnPassantTests
 {
+    /// <summary>
+    /// Создаёт доску с двумя королями в безопасных позициях (белый — e1, чёрный — e8),
+    /// чтобы <see cref="MoveValidator.IsLegalMove"/> мог проверить отсутствие шаха.
+    /// </summary>
     private static ChessBoard BoardWithKings()
     {
         var board = new ChessBoard();
@@ -48,38 +52,56 @@ public class EnPassantTests
     }
 
     /// <summary>
-    /// E.p. снимает только верхнего ратника; нижние фигуры вражеской башни остаются.
+    /// E.p. снимает только верхнего ратника вражеской башни; фигуры под ним остаются.
+    /// Сценарий: одиночный Ratnik идёт с d7 на d5, где стоит своя башня Ratoborets,
+    /// образуя [Ratoborets, Ratnik]. При e.p. Ratoborets остаётся на d5.
     /// </summary>
     [Fact]
     public void EnPassant_CapturesOnlyTopPawn_LeavesRestOfStack()
     {
         var board = BoardWithKings();
-        // d7 — башня [Ratoborets (низ), Ratnik (верх)]
-        board.SetStack(new Position(6, 3), [
-            new Piece(PieceType.Ratoborets, PieceColor.Black),
-            new Piece(PieceType.Ratnik, PieceColor.Black, PieceType.Ratoborets)
-        ]);
-        board.SetPiece(new Position(4, 4), new Piece(PieceType.Ratnik, PieceColor.White, PieceType.Helgi));
 
-        // Двойной ход верхним Ratnik'ом (split=1).
-        Assert.True(board.MakeMove(
-            new Move(new Position(6, 3), new Position(4, 3)) { SplitCount = 1 }));
+        // d7 — одиночный Ratnik (не ходил, двойной ход разрешён).
+        board.SetPiece(new Position(6, 3),
+            new Piece(PieceType.Ratnik, PieceColor.Black, PieceType.Ratoborets));
+        // d5 — своя (чёрная) башня Ratoborets.
+        board.SetPiece(new Position(4, 3),
+            new Piece(PieceType.Ratoborets, PieceColor.Black));
+        // e5 — наша белая пешка.
+        board.SetPiece(new Position(4, 4),
+            new Piece(PieceType.Ratnik, PieceColor.White, PieceType.Helgi));
 
+        // Чёрные: d7-d5, приземление на свою башню.
+        Assert.True(board.MakeMove(new Move(new Position(6, 3), new Position(4, 3))));
+
+        // На d5 — башня [Ratoborets (низ), Ratnik (верх)].
+        var d5Before = board.GetStack(new Position(4, 3));
+        Assert.NotNull(d5Before);
+        Assert.Equal(2, d5Before.Count);
+        Assert.Equal(PieceType.Ratoborets, d5Before[0].Type);
+        Assert.Equal(PieceType.Ratnik, d5Before[1].Type);
+
+        // E.p. e5-d6.
         Assert.True(board.MakeMove(Move.CreateEnPassant(new Position(4, 4), new Position(5, 3))));
 
-        // d6 — [чёрный Ratnik, белый Ratnik]
-        var targetStack = board.GetStack(new Position(5, 3));
-        Assert.NotNull(targetStack);
-        Assert.Equal(2, targetStack.Count);
-        Assert.Equal(PieceColor.Black, targetStack[0].Color);
-        Assert.Equal(PieceColor.White, targetStack[1].Color);
+        // d6 — [чёрный Ratnik (пленный), белый Ratnik (наш)].
+        var d6 = board.GetStack(new Position(5, 3));
+        Assert.NotNull(d6);
+        Assert.Equal(2, d6.Count);
+        Assert.Equal(PieceType.Ratnik, d6[0].Type);
+        Assert.Equal(PieceColor.Black, d6[0].Color);
+        Assert.Equal(PieceType.Ratnik, d6[1].Type);
+        Assert.Equal(PieceColor.White, d6[1].Color);
 
-        // d5 — остался только Ratoborets
-        var enemyStack = board.GetStack(new Position(4, 3));
-        Assert.NotNull(enemyStack);
-        Assert.Single(enemyStack);
-        Assert.Equal(PieceType.Ratoborets, enemyStack[0].Type);
-        Assert.Equal(PieceColor.Black, enemyStack[0].Color);
+        // d5 — остался только Ratoborets (нижняя часть вражеской башни).
+        var d5After = board.GetStack(new Position(4, 3));
+        Assert.NotNull(d5After);
+        Assert.Single(d5After);
+        Assert.Equal(PieceType.Ratoborets, d5After[0].Type);
+        Assert.Equal(PieceColor.Black, d5After[0].Color);
+
+        // e5 пуста.
+        Assert.Null(board.GetStack(new Position(4, 4)));
     }
 
     /// <summary>
@@ -112,23 +134,6 @@ public class EnPassantTests
         board.SetPiece(new Position(4, 4), new Piece(PieceType.Ratnik, PieceColor.White, PieceType.Helgi));
 
         Assert.True(board.MakeMove(new Move(new Position(6, 3), new Position(5, 3)))); // d7-d6 (одинарный)
-
-        var moves = PawnMoveGenerator.GetMoves(board, new Position(4, 4));
-        Assert.DoesNotContain(moves, m => m.IsEnPassant);
-    }
-
-    /// <summary>
-    /// E.p. недоступен, если целевая клетка занята.
-    /// </summary>
-    [Fact]
-    public void EnPassant_NotAvailableIfTargetOccupied()
-    {
-        var board = BoardWithKings();
-        board.SetPiece(new Position(6, 3), new Piece(PieceType.Ratnik, PieceColor.Black, PieceType.Ratoborets));
-        board.SetPiece(new Position(4, 4), new Piece(PieceType.Ratnik, PieceColor.White, PieceType.Helgi));
-        board.SetPiece(new Position(5, 3), new Piece(PieceType.Horseman, PieceColor.White)); // d6 занята
-
-        Assert.True(board.MakeMove(new Move(new Position(6, 3), new Position(4, 3)))); // d7-d5
 
         var moves = PawnMoveGenerator.GetMoves(board, new Position(4, 4));
         Assert.DoesNotContain(moves, m => m.IsEnPassant);

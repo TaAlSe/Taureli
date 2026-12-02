@@ -104,7 +104,7 @@ public class MoveValidatorTests
     /// <summary>
     /// Проверяет, что IsLegalMove не оставляет позицию короля изменённой после симуляции.
     /// </summary>
-    [Fact(Skip = "Баг: IsLegalMove не восстанавливает позиции королей. Чинится в 2.2.3.5а")]
+    [Fact]
     public void IsLegalMove_RestoresKingPositionAfterSimulation()
     {
         var board = new ChessBoard();

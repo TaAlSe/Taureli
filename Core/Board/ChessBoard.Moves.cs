@@ -3,7 +3,6 @@
 using Core.Moves;
 using Core.Pieces;
 using Core.Validation;
-using System.Diagnostics;
 
 namespace Core.Board;
 
@@ -79,8 +78,9 @@ public partial class ChessBoard
         var capturedPawn = PopPiece(enemyPos)
             ?? throw new InvalidOperationException("Нет вражеской пешки на клетке (взятие на проходе)");
 
-        Debug.Assert(capturedPawn.Type == PieceType.Ratnik,
-            "При взятии на проходе сверху вражеской башни должен быть ратник");
+        if (capturedPawn.Type != PieceType.Ratnik)
+            throw new InvalidOperationException(
+                "При взятии на проходе сверху вражеской башни должен быть ратник");
 
         var newStack = new List<Piece>(movingStack.Count + 1)
     {
