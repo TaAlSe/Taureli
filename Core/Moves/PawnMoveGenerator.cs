@@ -99,6 +99,8 @@ public static class PawnMoveGenerator
             {
                 // Целевая клетка — та, через которую перепрыгнула вражеская пешка.
                 var epTarget = new Position(from.Row + direction, last.To.Col);
+                // По правилам целевая e.p. всегда пуста (промежуточная клетка двойного хода).
+                // Проверка — defensive: страхует от будущих изменений правил.
                 if (board.GetStack(epTarget) is null or { Count: 0 })
                     moves.Add(Move.CreateEnPassant(from, epTarget));
             }

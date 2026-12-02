@@ -1,4 +1,4 @@
-﻿// Core/Moves/LinearMoveGenerator
+﻿// Core/Moves/LinearMoveGenerator.cs
 
 using Core.Board;
 

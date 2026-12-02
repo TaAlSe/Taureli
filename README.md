@@ -46,11 +46,13 @@ MVP десктопного приложения для игры в таврел�
 
 - [x] 1.1–1.9.2 — базовые сущности, генераторы, валидация, рокировка.
 - [x] 2.1.0–2.1.4 — башни (стеки), разделение, слияние, тесты.
-- [x] 2.2.1 — хранение `PromotionTarget` в пешке, обновление `PieceFactory` и `PawnMoveGenerator`.
-- [x] 2.2.1а — `IsPromoted` и `HasMoved` в `Piece` с документацией.
-- [x] 2.2.1б — `PawnMoveGenerator`: запрет двойного хода для ратника, который уже ходил (`!piece.HasMoved`).
-- [x] 2.2.1в — `PawnMoveGenerator`: разрешён ход на свою башню (вперёд на 1 или 2 клетки при пустой промежуточной).
-- [x] 2.2.2 — реализация превращения в `ExecuteMoveInternal`.
+- [x] 2.2.1 — `PromotionTarget`, `IsPromoted`, `HasMoved`.
+- [x] 2.2.1а — `MarkMoved` и правило «ходил → нет двойного хода».
+- [x] 2.2.1б — ход ратника на свою башню.
+- [x] 2.2.2 — превращение (автоматическое, обратное при пленении, split).
+- [x] 2.2.3 — взятие на проходе (пленение верхнего ратника, split, откат).
+- [x] 2.2.3.5а — `MoveValidator` корректно откатывает `enemyPos`, ладью и позиции королей.
+- [x] 2.2.3.1а — `SplitCount` в `Equals`/`GetHashCode`.
 
 ### 2.2.2. Превращение ратника
 
@@ -82,33 +84,33 @@ MVP десктопного приложения для игры в таврел�
 
 ### 2.2.3. Взятие на проходе (пленение)
 
-- [ ] 2.2.3.1. `Core/Moves/Move.cs`: `public bool IsEnPassant { get; init; } = false;`, учесть в `Equals`/`GetHashCode`/`ToString`.
-- [ ] 2.2.3.1а. `Core/Moves/Move.cs`: добавить `SplitCount` в `Equals`/`GetHashCode` (сейчас не сравнивается — семантическая ошибка). Заодно удалить `PromotionType` из `Equals`/`GetHashCode` вместе с полем.
-- [ ] 2.2.3.2. `Core/Moves/PawnMoveGenerator.cs`: генерация e.p. (проверка `board.LastMove`, двойного хода Ratnik’а, горизонтали, соседней вертикали, пустой целевой клетки).
-- [ ] 2.2.3.3. `Core/Board/ChessBoard.Moves.cs`: ветка `if (move.IsEnPassant)` **до** общей ветки:
+- [x] 2.2.3.1. `Core/Moves/Move.cs`: `public bool IsEnPassant { get; init; } = false;`, учесть в `Equals`/`GetHashCode`/`ToString`.
+- [x] 2.2.3.1а. `Core/Moves/Move.cs`: добавить `SplitCount` в `Equals`/`GetHashCode` (сейчас не сравнивается — семантическая ошибка). Заодно удалить `PromotionType` из `Equals`/`GetHashCode` вместе с полем.
+- [x] 2.2.3.2. `Core/Moves/PawnMoveGenerator.cs`: генерация e.p. (проверка `board.LastMove`, двойного хода Ratnik’а, горизонтали, соседней вертикали, пустой целевой клетки).
+- [x] 2.2.3.3. `Core/Board/ChessBoard.Moves.cs`: ветка `if (move.IsEnPassant)` **до** общей ветки:
   - снять нашу пешку с `From` (`PopPiece`);
   - снять **только верхнего Ratnik’а** с `enemyPos` (`PopPiece`), остальная часть вражеской башни остаётся на `enemyPos`;
   - положить пленного ратника на `To`, сверху — нашу пешку; обоим `HasMoved = true`;
   - `TryPromote(move.To)`.
-- [ ] 2.2.3.3а. `Core/Moves/MoveGenerator.cs`: в блоке split запретить split для `IsEnPassant` (`if (move.IsCastling || move.IsEnPassant) continue;`). Зафиксировать решение комментарием.
-- [ ] 2.2.3.4. `Core/Moves/MoveGenerator.cs`: в split пробрасывать `IsEnPassant = move.IsEnPassant`.
-- [ ] 2.2.3.5. `Core/Validation/MoveValidator.cs`: при `move.IsEnPassant` сохранять/восстанавливать стек `enemyPos`.
-- [ ] 2.2.3.5а. `Core/Validation/MoveValidator.cs`: сохранять и восстанавливать после симуляции:
-  - [ ] стеки `move.From` и `move.To` (уже есть);
-  - [ ] стек `enemyPos` при `IsEnPassant`;
-  - [ ] стеки `rookFrom`/`rookTo` при `IsCastling`;
-  - [ ] `WhiteKingPosition` и `BlackKingPosition`.
-  - [ ] Тест: снять `Skip` с `IsLegalMove_RestoresKingPositionAfterSimulation`, убедиться в красном → починить → зелёный.
-- [ ] 2.2.3.6. Тесты `Tests/Core/Board/EnPassantTests.cs`:
-  - [ ] `BasicEnPassant_CapturesWholeStack`;
-  - [ ] `EnPassant_WhenEnemyPawnOnTopOfStack_CapturesWholeStack`;
-  - [ ] `EnPassant_NotAvailableAfterAnotherMove`;
-  - [ ] `EnPassant_NotAvailableIfLastMoveNotDoublePawn`;
-  - [ ] `EnPassant_NotAvailableIfTargetOccupied`;
-  - [ ] `EnPassant_NotAvailableIfPawnNotOnCorrectRank`;
-  - [ ] `EnPassant_PinnedToKing_IsIllegal`;
-  - [ ] `EnPassant_CapturingPawnMarkedHasMoved`.
-- [ ] 2.2.3.7. README: отметить 2.2.3 как выполненный.
+- [x] 2.2.3.3а. `Core/Moves/MoveGenerator.cs`: в блоке split запретить split для `IsEnPassant` (`if (move.IsCastling || move.IsEnPassant) continue;`). Зафиксировать решение комментарием.
+- [x] 2.2.3.4. `Core/Moves/MoveGenerator.cs`: в split пробрасывать `IsEnPassant = move.IsEnPassant`.
+- [x] 2.2.3.5. `Core/Validation/MoveValidator.cs`: при `move.IsEnPassant` сохранять/восстанавливать стек `enemyPos`.
+- [x] 2.2.3.5а. `Core/Validation/MoveValidator.cs`: сохранять и восстанавливать после симуляции:
+  - [x] стеки `move.From` и `move.To` (уже есть);
+  - [x] стек `enemyPos` при `IsEnPassant`;
+  - [x] стеки `rookFrom`/`rookTo` при `IsCastling`;
+  - [x] `WhiteKingPosition` и `BlackKingPosition`.
+  - [x] Тест: снять `Skip` с `IsLegalMove_RestoresKingPositionAfterSimulation`, убедиться в красном → починить → зелёный.
+- [x] 2.2.3.6. Тесты `Tests/Core/Board/EnPassantTests.cs`:
+  - [x] `BasicEnPassant_CapturesWholeStack`;
+  - [x] `EnPassant_WhenEnemyPawnOnTopOfStack_CapturesWholeStack`;
+  - [x] `EnPassant_NotAvailableAfterAnotherMove`;
+  - [x] `EnPassant_NotAvailableIfLastMoveNotDoublePawn`;
+  - [x] `EnPassant_NotAvailableIfTargetOccupied`;
+  - [x] `EnPassant_NotAvailableIfPawnNotOnCorrectRank`;
+  - [x] `EnPassant_PinnedToKing_IsIllegal`;
+  - [x] `EnPassant_CapturingPawnMarkedHasMoved`.
+- [x] 2.2.3.7. README: отметить 2.2.3 как выполненный.
 
 ### 3.x. MVP2 и далее
 

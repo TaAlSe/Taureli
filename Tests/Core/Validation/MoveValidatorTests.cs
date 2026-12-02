@@ -120,4 +120,33 @@ public class MoveValidatorTests
 
         Assert.Equal(kingBefore, board.WhiteKingPosition);
     }
+
+    /// <summary>
+    /// Проверяет, что e.p. нельзя сделать, если пешка прикрывает короля от атакующей фигуры.
+    /// После e.p. открывается линия атаки — ход нелегален, в легальных ходах e.p. отсутствует.
+    /// </summary>
+    [Fact]
+    public void EnPassant_PinnedToKing_IsIllegal()
+    {
+        var board = new ChessBoard();
+        // Белый король e1, чёрная ладья e8, белая пешка e5 (прикрывает короля).
+        board.SetPiece(new Position(0, 4), new Piece(PieceType.Volkhv, PieceColor.White));
+        board.UpdateKingPosition(PieceColor.White, new Position(0, 4));
+        board.SetPiece(new Position(7, 4), new Piece(PieceType.Ratoborets, PieceColor.Black));
+        board.SetPiece(new Position(4, 4), new Piece(PieceType.Ratnik, PieceColor.White, PieceType.Helgi));
+        // Чёрный король — в стороне, чтобы чёрные могли делать ходы.
+        board.SetPiece(new Position(7, 0), new Piece(PieceType.Volkhv, PieceColor.Black));
+        board.UpdateKingPosition(PieceColor.Black, new Position(7, 0));
+
+        // Чёрная пешка d7-d5.
+        board.SetPiece(new Position(6, 3), new Piece(PieceType.Ratnik, PieceColor.Black, PieceType.Ratoborets));
+        Assert.True(board.MakeMove(new Move(new Position(6, 3), new Position(4, 3))));
+
+        // e.p. e5-d6 нелегален: открывает короля e1 для ладьи e8.
+        var epMove = Move.CreateEnPassant(new Position(4, 4), new Position(5, 3));
+        Assert.False(board.MakeMove(epMove));
+        // И генератор e.p. не должен выдавать этот ход как легальный.
+        var legalMoves = MoveValidator.GetLegalMoves(board, new Position(4, 4));
+        Assert.DoesNotContain(legalMoves, m => m.IsEnPassant);
+    }
 }
