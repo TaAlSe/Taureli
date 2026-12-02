@@ -84,7 +84,11 @@ public static class MoveGenerator
 
                 for (int k = 1; k < stack.Count; k++)
                 {
-                    var splitMove = new Move(move.From, move.To) { SplitCount = k };
+                    var splitMove = new Move(move.From, move.To)
+                    {
+                        SplitCount = k,
+                        IsEnPassant = move.IsEnPassant   // ← добавить
+                    };
                     additionalMoves.Add(splitMove);
                 }
             }

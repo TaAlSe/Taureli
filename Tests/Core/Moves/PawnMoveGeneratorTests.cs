@@ -99,4 +99,34 @@ public class PawnMoveGeneratorTests
 
         Assert.Contains(moves, m => m.To == new Position(7, 4));
     }
+
+    /// <summary>
+    /// Проверяет, что пешка на 5-й горизонтали рядом с вражеской пешкой,
+    /// только что сделавшей двойной ход, генерирует взятие на проходе.
+    /// </summary>
+    [Fact]
+    public void Pawn_AdjacentToDoubleMovedEnemy_GeneratesEnPassantMove()
+    {
+        var board = new ChessBoard();
+
+        // Короли — чтобы IsLegalMove работал при MakeMove.
+        board.SetPiece(new Position(0, 4), new Piece(PieceType.Volkhv, PieceColor.White));
+        board.UpdateKingPosition(PieceColor.White, new Position(0, 4));
+        board.SetPiece(new Position(7, 4), new Piece(PieceType.Volkhv, PieceColor.Black));
+        board.UpdateKingPosition(PieceColor.Black, new Position(7, 4));
+
+        // Чёрная пешка на d7 (Row=6, Col=3).
+        board.SetPiece(new Position(6, 3), new Piece(PieceType.Ratnik, PieceColor.Black, PieceType.Ratoborets));
+        // Белая пешка на e5 (Row=4, Col=4) — соседняя вертикаль.
+        board.SetPiece(new Position(4, 4), new Piece(PieceType.Ratnik, PieceColor.White, PieceType.Helgi));
+
+        // Чёрные играют d7-d5 (двойной ход) — LastMove обновится в MakeMove.
+        Assert.True(board.MakeMove(new Move(new Position(6, 3), new Position(4, 3))));
+
+        // Генерируем ходы белой пешки e5.
+        var moves = PawnMoveGenerator.GetMoves(board, new Position(4, 4));
+
+        // Должен быть ход e5-d6 с флагом IsEnPassant.
+        Assert.Contains(moves, m => m.IsEnPassant && m.To == new Position(5, 3));
+    }
 }
