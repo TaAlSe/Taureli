@@ -1,6 +1,7 @@
 ﻿// Core/Moves/LinearMoveGenerator.cs
 
 using Core.Board;
+using Core.Pieces;
 
 namespace Core.Moves;
 
@@ -38,7 +39,7 @@ public static class LinearMoveGenerator
                 else
                 {
                     // клетка занята: если фигура противника — можно взять, иначе остановка
-                    if (targetPiece.Color != piece.Color)
+                    if (targetPiece.Type != PieceType.Volkhv)
                         moves.Add(targetPos);
                     break; // в любом случае дальше не идём
                 }

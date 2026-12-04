@@ -39,8 +39,11 @@ public static class PawnMoveGenerator
             // Позиция для хода.
             var targetPos = new Position(newRow, from.Col);
             var targetTop = board.GetTopPiece(targetPos);
-            if (targetTop == null || targetTop.Color == piece.Color)
+            if (targetTop == null
+                || (targetTop.Color == piece.Color && targetTop.Type != PieceType.Volkhv))
+            {
                 moves.Add(new Move(from, targetPos));
+            }
         }
 
         // 2. Двойной ход с начальной горизонтали: ратник не ходил,
@@ -60,7 +63,8 @@ public static class PawnMoveGenerator
                 var targetTop = board.GetTopPiece(targetPos);
 
                 if (intermediateTop == null
-                    && (targetTop == null || targetTop.Color == piece.Color))
+                    && (targetTop == null
+                        || (targetTop.Color == piece.Color && targetTop.Type != PieceType.Volkhv)))
                 {
                     moves.Add(new Move(from, targetPos));
                 }
@@ -79,8 +83,12 @@ public static class PawnMoveGenerator
             var targetPos = new Position(targetRow, targetCol);
             var targetTop = board.GetTopPiece(targetPos);
 
-            if (targetTop != null && targetTop.Color != piece.Color)
+            if (targetTop != null
+                && targetTop.Color != piece.Color
+                && targetTop.Type != PieceType.Volkhv)
+            {
                 moves.Add(new Move(from, targetPos));
+            }
         }
 
         // 4. Взятие на проходе.
