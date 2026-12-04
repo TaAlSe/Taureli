@@ -30,34 +30,26 @@ public class RookMoveGeneratorTests
     }
 
     /// <summary>
-    /// Проверяет, что ладья не может перепрыгнуть через свою фигуру.
+    /// Проверяет, что ладья может встать на свою башню, но не проходит дальше.
     /// </summary>
+    /// <remarks>Требование: R-TOWER-01</remarks>
     [Fact]
-    public void Rook_BlockedByOwnPiece_StopsBeforeIt()
+    public void Rook_CanStackOnOwnPiece_ButStopsAfter()
     {
         var board = new ChessBoard();
-        var rook = new Piece(PieceType.Ratoborets, PieceColor.White);
-        board.SetPiece(3, 3, rook); // d4
-        var ownPiece = new Piece(PieceType.Ratnik, PieceColor.White);
-        board.SetPiece(3, 5, ownPiece); // f4 — своя пешка
+        board.SetPiece(3, 3, new Piece(PieceType.Ratoborets, PieceColor.White));                 // d4
+        board.SetPiece(3, 5, new Piece(PieceType.Ratnik, PieceColor.White, PieceType.Helgi));    // f4 — своя
 
         var moves = MoveGenerator.GetMovesForPiece(board, new Position(3, 3));
 
-        // Вправо должны дойти до col=4 (e4), но не дальше
-        Assert.Contains(moves, m => m.To == new Position(3, 4));
-        Assert.DoesNotContain(moves, m => m.To == new Position(3, 5));
-        Assert.DoesNotContain(moves, m => m.To == new Position(3, 6));
+        Assert.Contains(moves, m => m.To == new Position(3, 4));       // до своей
+        Assert.Contains(moves, m => m.To == new Position(3, 5));       // встать на свою
+        Assert.DoesNotContain(moves, m => m.To == new Position(3, 6)); // дальше — нет
         Assert.DoesNotContain(moves, m => m.To == new Position(3, 7));
-        // Влево, вверх, вниз — без изменений
-        Assert.Contains(moves, m => m.To == new Position(3, 2));
-        Assert.Contains(moves, m => m.To == new Position(3, 1));
+
+        // Остальные направления без изменений
         Assert.Contains(moves, m => m.To == new Position(3, 0));
-        Assert.Contains(moves, m => m.To == new Position(2, 3));
-        Assert.Contains(moves, m => m.To == new Position(1, 3));
         Assert.Contains(moves, m => m.To == new Position(0, 3));
-        Assert.Contains(moves, m => m.To == new Position(4, 3));
-        Assert.Contains(moves, m => m.To == new Position(5, 3));
-        Assert.Contains(moves, m => m.To == new Position(6, 3));
         Assert.Contains(moves, m => m.To == new Position(7, 3));
     }
 
@@ -91,5 +83,42 @@ public class RookMoveGeneratorTests
         var board = new ChessBoard();
         var moves = MoveGenerator.GetMovesForPiece(board, new Position(3, 3));
         Assert.Empty(moves);
+    }
+
+    /// <summary>
+    /// Проверяет, что ладья может встать на свою башню (свою фигуру).
+    /// </summary>
+    /// <remarks>Требование: R-TOWER-01</remarks>
+    [Fact]
+    public void Rook_CanStackOnOwnPiece()
+    {
+        var board = new ChessBoard();
+        board.SetPiece(3, 3, new Piece(PieceType.Ratoborets, PieceColor.White));              // d4
+        board.SetPiece(3, 5, new Piece(PieceType.Ratnik, PieceColor.White, PieceType.Helgi)); // f4
+
+        var moves = MoveGenerator.GetMovesForPiece(board, new Position(3, 3));
+
+        Assert.Contains(moves, m => m.To == new Position(3, 5));
+        Assert.DoesNotContain(moves, m => m.To == new Position(3, 6));
+    }
+
+    /// <summary>
+    /// Проверяет, что ни одна фигура не может встать на волхва (ни на своего, ни на чужого).
+    /// </summary>
+    /// <remarks>Требование: R-TOWER-04</remarks>
+    [Fact]
+    public void Piece_CannotStackOnVolkhv()
+    {
+        var board = new ChessBoard();
+        board.SetPiece(3, 3, new Piece(PieceType.Ratoborets, PieceColor.White));            // d4 — ладья
+        board.SetPiece(3, 5, new Piece(PieceType.Volkhv, PieceColor.White));               // f4 — свой волхв
+        board.SetPiece(0, 3, new Piece(PieceType.Volkhv, PieceColor.Black));               // d1 — чужой
+        board.UpdateKingPosition(PieceColor.White, new Position(3, 5));
+        board.UpdateKingPosition(PieceColor.Black, new Position(0, 3));
+
+        var moves = MoveGenerator.GetMovesForPiece(board, new Position(3, 3));
+
+        Assert.DoesNotContain(moves, m => m.To == new Position(3, 5)); // на своего волхва
+        Assert.DoesNotContain(moves, m => m.To == new Position(0, 3)); // на чужого волхва
     }
 }

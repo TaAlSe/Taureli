@@ -10,6 +10,12 @@ MVP десктопного приложения для игры в таврел�
 - **Tests** — юнит-тесты (xUnit).
 - **Demo** — консольная демонстрация.
 
+## Требования и покрытие тестами
+
+Матрица функциональных требований с привязкой к тестам: [Core/docs/requirements.md](Core/docs/requirements.md).
+
+При добавлении нового требования — строка в матрице. При добавлении теста — имя теста в колонку «Тесты».
+
 ## Структура Core
 
 ### Board (partial class ChessBoard)
@@ -18,6 +24,7 @@ MVP десктопного приложения для игры в таврел�
 - `ChessBoard.Castling.cs` — права рокировки, `CheckRookPosition`, `UpdateCastlingRights`.
 - `ChessBoard.Moves.cs` — `MakeMove`, `ExecuteMoveInternal`, `ExecuteCastling`.
 - `ChessBoard.King.cs` — `UpdateKingPosition`.
+- `ChessBoard.GameStatus.cs` — `GetAllLegalMoves`, `IsKingInCheck`, `GetStatus` (мат/пат).
 
 ### Pieces
 - `PieceColor.cs` — enum (White, Black).

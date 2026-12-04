@@ -29,23 +29,21 @@ public class HelgiMoveGeneratorTests
     }
 
     /// <summary>
-    /// Проверяет, что для хелги линейная часть (князь) блокируется своими фигурами,
-    /// а всадническая часть (конь) перепрыгивает через них.
+    /// Проверяет, что хелги может встать на свою башню линейной частью (князь),
+    /// но не проходит дальше; коневая часть (всадник) прыгает независимо.
     /// </summary>
+    /// <remarks>Требование: R-TOWER-01</remarks>
     [Fact]
-    public void Helgi_BlockedByOwnPiece_StopsForQueenPart_ButKnightJumps()
+    public void Helgi_CanStackOnOwnPiece_LinearStops_KnightJumps()
     {
         var board = new ChessBoard();
-        var helgi = new Piece(PieceType.Helgi, PieceColor.White);
-        board.SetPiece(3, 3, helgi);
-        var ownBlock = new Piece(PieceType.Ratnik, PieceColor.White);
-        board.SetPiece(5, 5, ownBlock); // f6 — блокирует диагональ князя
-        // Но конь всё равно может прыгнуть на (5,4) и (5,2) и т.д.
+        board.SetPiece(3, 3, new Piece(PieceType.Helgi, PieceColor.White));
+        board.SetPiece(5, 5, new Piece(PieceType.Ratnik, PieceColor.White, PieceType.Helgi)); // f6
 
         var moves = MoveGenerator.GetMovesForPiece(board, new Position(3, 3));
-        // Проверяем, что ход на (5,5) отсутствует (заблокирован)
-        Assert.DoesNotContain(moves, m => m.To == new Position(5, 5));
-        // Но конь может прыгнуть на (5,4) — есть
-        Assert.Contains(moves, m => m.To == new Position(5, 4));
+
+        Assert.Contains(moves, m => m.To == new Position(5, 5));       // встать на свою
+        Assert.DoesNotContain(moves, m => m.To == new Position(6, 6)); // дальше — нет
+        Assert.Contains(moves, m => m.To == new Position(5, 4));       // конь прыгает
     }
 }

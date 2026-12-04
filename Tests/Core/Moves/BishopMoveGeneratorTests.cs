@@ -35,23 +35,21 @@ public class BishopMoveGeneratorTests
     }
 
     /// <summary>
-    /// Проверяет, что слон останавливается перед своей фигурой.
+    /// Проверяет, что слон может встать на свою башню, но не проходит дальше.
     /// </summary>
+    /// <remarks>Требование: R-TOWER-01</remarks>
     [Fact]
-    public void Bishop_BlockedByOwnPiece_StopsBeforeIt()
+    public void Bishop_CanStackOnOwnPiece_ButStopsAfter()
     {
         var board = new ChessBoard();
-        var bishop = new Piece(PieceType.Archer, PieceColor.White);
-        board.SetPiece(3, 3, bishop); // d4
-        var ownPiece = new Piece(PieceType.Ratnik, PieceColor.White);
-        board.SetPiece(5, 5, ownPiece); // f6 — своя пешка на диагонали
+        board.SetPiece(3, 3, new Piece(PieceType.Archer, PieceColor.White));           // d4
+        board.SetPiece(5, 5, new Piece(PieceType.Ratnik, PieceColor.White, PieceType.Helgi)); // f6 — своя
 
         var moves = MoveGenerator.GetMovesForPiece(board, new Position(3, 3));
 
-        // Должен дойти до (4,4), но не до (5,5) и дальше
-        Assert.Contains(moves, m => m.To == new Position(4, 4));
-        Assert.DoesNotContain(moves, m => m.To == new Position(5, 5));
-        Assert.DoesNotContain(moves, m => m.To == new Position(6, 6));
+        Assert.Contains(moves, m => m.To == new Position(4, 4));       // до своей
+        Assert.Contains(moves, m => m.To == new Position(5, 5));       // встать на свою
+        Assert.DoesNotContain(moves, m => m.To == new Position(6, 6)); // дальше — нет
         Assert.DoesNotContain(moves, m => m.To == new Position(7, 7));
     }
 

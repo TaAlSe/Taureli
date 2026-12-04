@@ -129,4 +129,22 @@ public class PawnMoveGeneratorTests
         // Должен быть ход e5-d6 с флагом IsEnPassant.
         Assert.Contains(moves, m => m.IsEnPassant && m.To == new Position(5, 3));
     }
+
+    /// <summary>
+    /// Проверяет, что ратник не может пойти вперёд на волхва (своего или вражеского).
+    /// </summary>
+    /// <remarks>Требование: R-TOWER-04, R-PAWN-01</remarks>
+    [Fact]
+    public void Pawn_CannotMoveToVolkhv()
+    {
+        var board = new ChessBoard();
+        board.SetPiece(new Position(1, 4), new Piece(PieceType.Ratnik, PieceColor.White, PieceType.Helgi)); // e2
+        board.SetPiece(new Position(2, 4), new Piece(PieceType.Volkhv, PieceColor.White)); // e3 — свой волхв
+        board.UpdateKingPosition(PieceColor.White, new Position(2, 4));
+
+        var moves = PawnMoveGenerator.GetMoves(board, new Position(1, 4));
+
+        Assert.DoesNotContain(moves, m => m.To == new Position(2, 4)); // на волхва — нет
+        Assert.DoesNotContain(moves, m => m.To == new Position(3, 4)); // двойной тоже (промежуточная занята)
+    }
 }

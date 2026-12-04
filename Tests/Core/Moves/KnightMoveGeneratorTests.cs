@@ -34,23 +34,21 @@ public class KnightMoveGeneratorTests
     }
 
     /// <summary>
-    /// Проверяет, что всадник может взять вражескую фигуру, но не может пойти на клетку,
-    /// занятую своей фигурой.
+    /// Проверяет, что всадник может взять вражескую фигуру и встать на свою башню.
     /// </summary>
+    /// <remarks>Требование: R-TOWER-01</remarks>
     [Fact]
-    public void Knight_CanCaptureEnemyPiece_ButNotOwn()
+    public void Knight_CanCaptureEnemy_AndCanStackOnOwn()
     {
         var board = new ChessBoard();
-        var knight = new Piece(PieceType.Horseman, PieceColor.White);
-        board.SetPiece(3, 3, knight);
-        var enemy = new Piece(PieceType.Ratnik, PieceColor.Black);
-        board.SetPiece(5, 4, enemy); // f5
-        var own = new Piece(PieceType.Ratnik, PieceColor.White);
-        board.SetPiece(1, 4, own); // b5 — своя
+        board.SetPiece(3, 3, new Piece(PieceType.Horseman, PieceColor.White));
+        board.SetPiece(5, 4, new Piece(PieceType.Ratnik, PieceColor.Black));                    // f5 — враг
+        board.SetPiece(1, 4, new Piece(PieceType.Ratnik, PieceColor.White, PieceType.Helgi));   // b5 — своя
 
         var moves = MoveGenerator.GetMovesForPiece(board, new Position(3, 3));
-        Assert.Contains(moves, m => m.To == new Position(5, 4)); // может взять врага
-        Assert.DoesNotContain(moves, m => m.To == new Position(1, 4)); // не может на свою
+
+        Assert.Contains(moves, m => m.To == new Position(5, 4)); // взять врага
+        Assert.Contains(moves, m => m.To == new Position(1, 4)); // встать на свою
     }
 
     /// <summary>
