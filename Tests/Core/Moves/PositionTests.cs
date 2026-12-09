@@ -7,10 +7,21 @@ namespace Tests.Core.Moves;
 public class PositionTests
 {
     /// <summary>
-    /// Проверяет, что метод FromAlgebraic корректно преобразует шахматную нотацию
-    /// в объект Position с правильными Row и Col, а ToAlgebraic возвращает исходную строку.
-    /// Тестируются: e2 -> (1,4), a1 -> (0,0), h8 -> (7,7).
+    /// Проверяет, что Position корректно сравнивается как value-тип.
     /// </summary>
+    /// <remarks>Требование: <c>R-POS-01</c>.</remarks>
+    [Fact]
+    public void Position_Equality_Works()
+    {
+        Assert.Equal(new Position(3, 4), new Position(3, 4));
+        Assert.NotEqual(new Position(3, 4), new Position(4, 3));
+    }
+
+    /// <summary>
+    /// Проверяет, что FromAlgebraic корректно преобразует шахматную нотацию
+    /// в объект Position с правильными Row и Col, а ToAlgebraic возвращает исходную строку.
+    /// </summary>
+    /// <remarks>Требование: <c>R-POS-02</c>.</remarks>
     [Fact]
     public void FromAlgebraic_ValidInput_ReturnsCorrectPosition()
     {
@@ -31,9 +42,10 @@ public class PositionTests
     }
 
     /// <summary>
-    /// Проверяет, что метод FromAlgebraic выбрасывает ArgumentException
-    /// при передаче некорректных строк: неверная буква, неверная цифра, короткая строка.
+    /// Проверяет, что FromAlgebraic выбрасывает ArgumentException
+    /// при передаче некорректных строк.
     /// </summary>
+    /// <remarks>Требование: <c>R-POS-03</c>.</remarks>
     [Fact]
     public void FromAlgebraic_InvalidInput_ThrowsException()
     {
@@ -43,8 +55,9 @@ public class PositionTests
     }
 
     /// <summary>
-    /// Проверяет, что свойство IsValid возвращает true для координат внутри доски (0..7).
+    /// Проверяет, что IsValid возвращает true для координат внутри доски (0..7).
     /// </summary>
+    /// <remarks>Требование: <c>R-POS-04</c>.</remarks>
     [Fact]
     public void IsValid_ValidCoordinates_ReturnsTrue()
     {
@@ -53,8 +66,9 @@ public class PositionTests
     }
 
     /// <summary>
-    /// Проверяет, что свойство IsValid возвращает false для координат вне доски (отрицательные или >=8).
+    /// Проверяет, что IsValid возвращает false для координат вне доски.
     /// </summary>
+    /// <remarks>Требование: <c>R-POS-04</c>.</remarks>
     [Fact]
     public void IsValid_InvalidCoordinates_ReturnsFalse()
     {

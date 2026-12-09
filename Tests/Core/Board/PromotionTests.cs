@@ -37,7 +37,12 @@ public class PromotionTests
             }
     }
 
-    /// <summary>Ратник на последней горизонтали превращается в свой PromotionTarget.</summary>
+    /// <summary>
+    /// Проверяет, что ратник на последней горизонтали превращается в PromotionTarget.
+    /// </summary>
+    /// <remarks>
+    /// Требование: <c>R-PAWN-05</c> (см. <c>Core/docs/requirements.md</c>).
+    /// </remarks>
     [Fact]
     public void Ratnik_ReachesLastRank_PromotesToTarget()
     {

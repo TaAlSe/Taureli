@@ -119,6 +119,19 @@ MVP десктопного приложения для игры в таврел�
   - [x] `EnPassant_CapturingPawnMarkedHasMoved`.
 - [x] 2.2.3.7. README: отметить 2.2.3 как выполненный.
 
+### 2.2.4. Баг-фиксы правил таврелей
+
+- [x] 2.2.4.1. `LinearMoveGenerator`: ход на свою башню для всех линейных фигур (ладья, слон, князь, хелги), блок на волхве.
+- [x] 2.2.4.2. `PawnMoveGenerator`: запрет хода на волхва (своего и вражеского) в трёх ветках (одиночный, двойной, диагональ).
+- [x] 2.2.4.3. Тесты: `Rook_CanStackOnOwnPiece`, `Piece_CannotStackOnVolkhv`, `Pawn_CannotMoveToVolkhv`; переписаны 4 теста под новое поведение.
+
+### 2.3. Конец игры
+
+- [x] 2.3.1. `Core/Board/GameStatus.cs` — enum `GameStatus` (`InProgress`, `Checkmate`, `Stalemate`).
+- [x] 2.3.2. `Core/Board/ChessBoard.GameStatus.cs` — `GetAllLegalMoves`, `IsKingInCheck`, `GetStatus`.
+- [ ] 2.3.3. `Tests/Core/Board/GameStatusTests.cs` — мат, пат, `InProgress`, `GetAllLegalMoves`. ← **следующий шаг**
+- [ ] 2.3.4. README: отметить 2.3 как выполненный.
+
 ### 3.x. MVP2 и далее
 
 - [ ] 3.1 — WPF UI.
