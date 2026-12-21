@@ -1,4 +1,4 @@
-﻿using Core.Pieces;
+﻿// Core/Moves/Move.cs
 
 namespace Core.Moves;
 

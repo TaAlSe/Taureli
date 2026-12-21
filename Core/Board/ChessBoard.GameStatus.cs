@@ -28,7 +28,7 @@ public partial class ChessBoard
     }
 
     /// <summary>Проверяет, находится ли король указанного цвета под шахом.</summary>
-    private bool IsKingInCheck(PieceColor color)
+    public bool IsKingInCheck(PieceColor color)
     {
         var kingPos = FindKing(color);
         if (kingPos is null) return false;

@@ -100,8 +100,8 @@
 
 | ID | Требование | Тесты |
 |---|---|---|
-| R-KING-01 | `UpdateKingPosition` обновляет позицию при перемещении | (в `BoardTests`, если есть) |
-| R-KING-02 | Позиция короля восстанавливается после отката симуляции | `IsLegalMove_RestoresKingPositionAfterSimulation` |
+| R-KING-01 | `UpdateKingPosition` обновляет позицию при перемещении короля (включая случай, когда король под башней) | `UpdateKingPosition_AfterMove_UpdatesPosition`, `UpdateKingPosition_KingUnderStack_StillUpdates` (BoardTests) |
+| R-KING-02 | Позиция короля восстанавливается после отката симуляции | `IsLegalMove_RestoresKingPositionAfterSimulation` (MoveValidatorTests) |
 
 ### R-END: Конец игры
 

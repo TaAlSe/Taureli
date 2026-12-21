@@ -271,4 +271,23 @@ public class BoardTests
         Assert.Equal(new Position(0, 4), board.WhiteKingPosition);
         Assert.Equal(new Position(7, 4), board.BlackKingPosition);
     }
+
+    /// <summary>
+    /// Проверяет, что после хода волхва позиция короля обновляется.
+    /// </summary>
+    /// <remarks>Требование: <c>R-KING-01</c>.</remarks>
+    [Fact]
+    public void UpdateKingPosition_AfterMove_UpdatesPosition()
+    {
+        var board = new ChessBoard();
+        board.SetPiece(new Position(0, 4), new Piece(PieceType.Volkhv, PieceColor.White));
+        board.UpdateKingPosition(PieceColor.White, new Position(0, 4));
+        board.SetPiece(new Position(7, 4), new Piece(PieceType.Volkhv, PieceColor.Black));
+        board.UpdateKingPosition(PieceColor.Black, new Position(7, 4));
+
+        Assert.True(board.MakeMove(new Move(new Position(0, 4), new Position(1, 4))));
+
+        Assert.Equal(new Position(1, 4), board.WhiteKingPosition);
+        Assert.Equal(new Position(7, 4), board.BlackKingPosition); // чёрный не двигался
+    }
 }

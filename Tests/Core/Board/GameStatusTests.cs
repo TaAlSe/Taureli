@@ -113,4 +113,31 @@ public class GameStatusTests
 
         Assert.Equal(GameStatus.InProgress, board.GetStatus(PieceColor.White));
     }
+
+    /// <summary>
+    /// Проверяет, что IsKingInCheck возвращает true для короля под шахом
+    /// и false — для короля без шаха.
+    /// </summary>
+    /// <remarks>
+    /// Требование: <c>R-END-05</c>.
+    /// Позиция та же, что в <see cref="Checkmate_DetectedCorrectly"/>, но проверяется
+    /// напрямую состояние шаха, а не итоговый статус партии.
+    /// </remarks>
+    [Fact]
+    public void IsKingInCheck_DetectsCheck()
+    {
+        var board = new ChessBoard();
+        // Белые: король a1, пешка b2.
+        board.SetPiece(new Position(0, 0), new Piece(PieceType.Volkhv, PieceColor.White));
+        board.UpdateKingPosition(PieceColor.White, new Position(0, 0));
+        board.SetPiece(new Position(1, 1), new Piece(PieceType.Ratnik, PieceColor.White, PieceType.Helgi));
+        // Чёрные: ферзь b1 (шах по 1-й горизонтали), король c2.
+        board.SetPiece(new Position(0, 1), new Piece(PieceType.Knyaz, PieceColor.Black));
+        board.SetPiece(new Position(1, 2), new Piece(PieceType.Volkhv, PieceColor.Black));
+        board.UpdateKingPosition(PieceColor.Black, new Position(1, 2));
+
+        Assert.True(board.IsKingInCheck(PieceColor.White));
+        Assert.False(board.IsKingInCheck(PieceColor.Black));
+    }
+
 }

@@ -60,6 +60,9 @@ MVP десктопного приложения для игры в таврел�
 - [x] 2.2.3 — взятие на проходе (пленение верхнего ратника, split, откат).
 - [x] 2.2.3.5а — `MoveValidator` корректно откатывает `enemyPos`, ладью и позиции королей.
 - [x] 2.2.3.1а — `SplitCount` в `Equals`/`GetHashCode`.
+- [x] 2.2.4 — баг-фиксы правил таврелей (ход на свою башню, запрет на волхва).
+- [x] 2.3 — определение конца игры (мат, пат, `GetAllLegalMoves`).
+- [x] REQUIREMENTS.md — матрица требований и тестов (Core/docs/requirements.md).
 
 ### 2.2.2. Превращение ратника
 
@@ -127,10 +130,10 @@ MVP десктопного приложения для игры в таврел�
 
 ### 2.3. Конец игры
 
-- [x] 2.3.1. `Core/Board/GameStatus.cs` — enum `GameStatus` (`InProgress`, `Checkmate`, `Stalemate`).
-- [x] 2.3.2. `Core/Board/ChessBoard.GameStatus.cs` — `GetAllLegalMoves`, `IsKingInCheck`, `GetStatus`.
-- [ ] 2.3.3. `Tests/Core/Board/GameStatusTests.cs` — мат, пат, `InProgress`, `GetAllLegalMoves`. ← **следующий шаг**
-- [ ] 2.3.4. README: отметить 2.3 как выполненный.
+- [x] 2.3.1. `Core/Board/GameStatus.cs` — enum `GameStatus`.
+- [x] 2.3.2. `Core/Board/ChessBoard.GameStatus.cs` — `GetAllLegalMoves`, `IsKingInCheck` (public), `GetStatus`.
+- [x] 2.3.3. `Tests/Core/Board/GameStatusTests.cs` — мат, пат, `InProgress`, `GetAllLegalMoves`, `IsKingInCheck`.
+- [x] 2.3.4. README: отметить 2.3 как выполненный.
 
 ### 3.x. MVP2 и далее
 
